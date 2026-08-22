@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+*.spec
+backend/static/
+
+# Node
+node_modules/
+frontend/dist/
+desktop/dist/
+desktop/resources/ui/
+desktop/resources/engine/
+
+# Data & models
+data/
+models/
+*.gguf
+*.safetensors
+*.wav
+*.mp3
+*.flac
+
+# Env / IDE
+.env
+.vscode/
+.idea/
+*.log
+.DS_Store

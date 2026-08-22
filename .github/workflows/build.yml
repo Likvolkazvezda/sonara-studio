@@ -1,0 +1,70 @@
+name: build-windows-installer
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Stage UI
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path desktop/resources/ui, backend/static | Out-Null
+          Copy-Item -Recurse -Force frontend/dist/* desktop/resources/ui/
+          Copy-Item -Recurse -Force frontend/dist/* backend/static/
+
+      - name: Backend deps + PyInstaller
+        shell: pwsh
+        run: |
+          pip install -r backend/requirements.txt pyinstaller
+          Push-Location backend
+          pyinstaller --noconfirm --clean --onefile --name sonara-server `
+            --add-data "../engine/models.registry.json;." run_server.py
+          Pop-Location
+          New-Item -ItemType Directory -Force -Path desktop/resources/engine/sonara-server | Out-Null
+          Copy-Item -Force backend/dist/sonara-server.exe desktop/resources/engine/sonara-server/
+          Copy-Item -Force engine/models.registry.json desktop/resources/engine/
+          New-Item -ItemType Directory -Force -Path desktop/resources/engine/workflows | Out-Null
+          Copy-Item -Force engine/workflows/* desktop/resources/engine/workflows/
+
+      - name: Electron NSIS installer
+        working-directory: desktop
+        run: |
+          npm ci
+          npx electron-builder --win nsis --publish never
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonara-Studio-Setup
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+
+      - name: Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/dist/*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

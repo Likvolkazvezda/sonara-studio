@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-950 text-slate-200 font-sans antialiased overflow-hidden select-none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.18);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/[0.04] backdrop-blur-xl border border-white/[0.07] shadow-glass rounded-2xl;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold
+      text-white transition-all duration-200
+      bg-gradient-to-r from-aurora-violet via-fuchsia-500 to-aurora-pink
+      hover:brightness-110 hover:shadow-glow active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium
+      text-slate-300 border border-white/10 bg-white/[0.03] transition-all duration-200
+      hover:bg-white/[0.08] hover:text-white active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .input {
+    @apply w-full rounded-xl bg-black/30 border border-white/10 px-4 py-2.5 text-sm text-slate-100
+      placeholder:text-slate-500 outline-none transition-colors focus:border-aurora-violet/70
+      focus:ring-2 focus:ring-aurora-violet/25 resize-none;
+  }
+  .chip {
+    @apply cursor-pointer rounded-full px-3 py-1 text-xs font-medium border transition-all duration-150
+      border-white/10 bg-white/[0.03] text-slate-300 hover:border-aurora-violet/50 hover:text-white
+      data-[active=true]:border-transparent data-[active=true]:bg-gradient-to-r
+      data-[active=true]:from-aurora-violet/80 data-[active=true]:to-aurora-pink/80
+      data-[active=true]:text-white;
+  }
+}
+
+.text-aurora {
+  background: linear-gradient(90deg, #a78bfa, #e879f9, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "EXPERIMENTAL reference topology. Export the official MiniMax-Music-3 workflow from ComfyUI (Dev Mode -> Export (API)) and save it as minimax_music3.json next to this file. Sonara parameterizes any exported graph by replacing {{TOKENS}} in every string field.",
+  "_tokens": ["{{DIT_MODEL}}", "{{TE_MODEL}}", "{{VAE_MODEL}}", "{{PROMPT}}", "{{LYRICS}}", "{{SEED}}", "{{STEPS}}", "{{GUIDANCE}}", "{{DURATION_SEC}}"],
+  "1": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": { "unet_name": "{{DIT_MODEL}}" }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": { "clip_name": "{{TE_MODEL}}", "type": "minimax_music3" }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": { "vae_name": "{{VAE_MODEL}}" }
+  },
+  "4": {
+    "class_type": "MiniMaxMusicGenerate",
+    "inputs": {
+      "model": ["1", 0],
+      "clip": ["2", 0],
+      "prompt": "{{PROMPT}}",
+      "lyrics": "{{LYRICS}}",
+      "duration_sec": "{{DURATION_SEC}}",
+      "steps": "{{STEPS}}",
+      "guidance_scale": "{{GUIDANCE}}",
+      "seed": "{{SEED}}"
+    }
+  },
+  "5": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": { "samples": ["4", 0], "vae": ["3", 0] }
+  },
+  "6": {
+    "class_type": "SaveAudio",
+    "inputs": { "audio": ["5", 0], "filename_prefix": "sonara" }
+  }
+}
